@@ -31,7 +31,7 @@ Username চাইলে GitHub username, Password চাইলে **token** দ
 
 ## প্রথমবার খুলে
 - মাইকের অনুমতিতে **Allow**।
-- 🔑 বোতামে নিজের Anthropic API key বসাও (console.anthropic.com)। key শুধু ফোনে থাকে। প্রতিটি উত্তরে সামান্য খরচ হয়।
+- 🔑 বোতামে নিজের Gemini API key বসাও (console.anthropic.com)। key শুধু ফোনে থাকে। প্রতিটি উত্তরে সামান্য খরচ হয়।
 - বাংলা কথা শুনতে/বলতে ফোনে Google অ্যাপ আপডেট থাকতে হবে, আর Settings → Text-to-speech-এ Bengali ভয়েস ডাউনলোড করা থাকতে হবে।
 
 ## সীমাবদ্ধতা

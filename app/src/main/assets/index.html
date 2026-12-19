@@ -220,26 +220,26 @@ pick('riya');
 <script>
 (function(){
 const A=window.Android;
-let KEY=localStorage.getItem('ak')||'',MODEL=localStorage.getItem('am')||'claude-sonnet-5-5';
+let KEY=localStorage.getItem('gk')||'',MODEL=localStorage.getItem('gm')||'gemini-3.7-flash';
 const st=document.createElement('style');
 st.textContent='#kov{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:20px}#kov .c{background:var(--panel);color:var(--ink);border-radius:16px;padding:18px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px}#kov input{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}#kov button{border:0;border-radius:12px;padding:11px;background:var(--acc);color:#fff;font-size:16px}';
 document.head.append(st);
 const ov=document.createElement('div');ov.id='kov';
-ov.innerHTML='<div class="c"><b>🔑 Anthropic API Key</b><div style="font-size:13px;color:var(--mut)">console.anthropic.com থেকে নিজের key নাও। এটা শুধু এই ফোনে থাকে। প্রতিটি উত্তরে সামান্য খরচ হয়।</div><input id="k1" type="password" placeholder="sk-ant-…" autocomplete="off"><input id="k2" placeholder="model"><button id="k3">সেভ করো</button></div>';
+ov.innerHTML='<div class="c"><b>🔑 Gemini API Key</b><div style="font-size:13px;color:var(--mut)">aistudio.google.com থেকে নিজের Gemini key নাও। এটা শুধু এই ফোনে থাকে। মডেলের নাম কাজ না করলে AI Studio থেকে নতুন নাম নিয়ে বদলাও।</div><input id="k1" type="password" placeholder="AIza…" autocomplete="off"><input id="k2" placeholder="model"><button id="k3">সেভ করো</button></div>';
 document.body.append(ov);
 $('k1').value=KEY;$('k2').value=MODEL;
 function openKey(){ov.style.display='flex'}
-$('k3').onclick=()=>{KEY=$('k1').value.trim();MODEL=$('k2').value.trim()||'claude-sonnet-5-5';localStorage.setItem('ak',KEY);localStorage.setItem('am',MODEL);ov.style.display='none';note('')};
+$('k3').onclick=()=>{KEY=$('k1').value.trim();MODEL=$('k2').value.trim()||'gemini-3.7-flash';localStorage.setItem('gk',KEY);localStorage.setItem('gm',MODEL);ov.style.display='none';note('')};
 const kb=document.createElement('button');kb.className='ib';kb.textContent='🔑';kb.onclick=openKey;$('snd').before(kb);
 if(!A){note('এটা APK-র ভেতরে চলার জন্য বানানো।');return}
 const pend={};
 window.onAsk=(id,code,body)=>{const p=pend[id];if(!p)return;delete pend[id];
-  if(code===200){try{const j=JSON.parse(body);p.res({text:(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('')})}catch(e){p.rej({code:'parse'})}}
-  else{if(code===401)openKey();note(code?('API error '+code+': '+body.slice(0,120)):('ইন্টারনেট বা API সমস্যা: '+body.slice(0,100)));p.rej({code:code===429?'rate_limited':'http_'+code})}};
+  if(code===200){try{const j=JSON.parse(body);const t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(x=>x.text||'').join('');if(!t){note('Gemini খালি উত্তর দিয়েছে।');p.rej({code:'empty'})}else p.res({text:t})}catch(e){p.rej({code:'parse'})}}
+  else{if(code===400||code===401||code===403)openKey();note(code?('API error '+code+': '+body.slice(0,120)):('ইন্টারনেট বা API সমস্যা: '+body.slice(0,100)));p.rej({code:code===429?'rate_limited':'http_'+code})}};
 sample=msgs=>new Promise((res,rej)=>{
   if(!KEY){openKey();rej({code:'nokey'});return}
   const id=''+Date.now();pend[id]={res,rej};
-  A.ask(id,KEY,JSON.stringify({model:MODEL,max_tokens:800,messages:msgs}));
+  A.ask(id,'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(MODEL)+':generateContent',KEY,JSON.stringify({contents:msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),generationConfig:{maxOutputTokens:2048}}));
 });
 window.onSpoken=()=>{const r=window.__spk;window.__spk=null;if(r)r()};
 speak=t=>new Promise(res=>{

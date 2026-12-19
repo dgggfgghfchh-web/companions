@@ -143,18 +143,17 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> { listening = on; if (on) startRec(); else stopRec(); });
         }
         @JavascriptInterface
-        public void ask(String id, String key, String body) {
+        public void ask(String id, String url, String key, String body) {
             new Thread(() -> {
                 int code = 0;
                 String resp;
                 try {
-                    HttpURLConnection c = (HttpURLConnection) new URL("https://api.anthropic.com/v1/messages").openConnection();
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
                     c.setRequestMethod("POST");
                     c.setConnectTimeout(20000);
                     c.setReadTimeout(90000);
                     c.setRequestProperty("content-type", "application/json");
-                    c.setRequestProperty("x-api-key", key);
-                    c.setRequestProperty("anthropic-version", "2023-06-01");
+                    c.setRequestProperty("x-goog-api-key", key);
                     c.setDoOutput(true);
                     OutputStream os = c.getOutputStream();
                     os.write(body.getBytes("UTF-8"));
