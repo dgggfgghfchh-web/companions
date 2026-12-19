@@ -130,8 +130,8 @@ public class MainActivity extends Activity {
                 speaking = true;
                 tts.setPitch((float) pitch);
                 tts.setSpeechRate((float) rate);
-                if (text.length() > 3900) text = text.substring(0, 3900);
-                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "u1");
+                String t = text.length() > 3900 ? text.substring(0, 3900) : text;
+                tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "u1");
             });
         }
         @JavascriptInterface
