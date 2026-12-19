@@ -123,16 +123,44 @@ public class MainActivity extends Activity {
 
     class Bridge {
         @JavascriptInterface
-        public void speak(String text, double pitch, double rate) {
+        public void speak(String text, double pitch, double rate, String voice) {
             runOnUiThread(() -> {
                 if (!ttsReady) { js("onSpoken()"); return; }
                 stopRec();
                 speaking = true;
+                boolean set = false;
+                if (voice != null && !voice.isEmpty() && tts.getVoices() != null) {
+                    for (android.speech.tts.Voice v : tts.getVoices()) {
+                        if (v.getName().equals(voice)) { tts.setVoice(v); set = true; break; }
+                    }
+                }
+                if (!set && tts.setLanguage(Locale.forLanguageTag("bn-BD")) < TextToSpeech.LANG_AVAILABLE) {
+                    tts.setLanguage(Locale.forLanguageTag("bn-IN"));
+                }
                 tts.setPitch((float) pitch);
                 tts.setSpeechRate((float) rate);
                 String t = text.length() > 3900 ? text.substring(0, 3900) : text;
                 tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "u1");
             });
+        }
+        @JavascriptInterface
+        public String voices() {
+            try {
+                org.json.JSONArray a = new org.json.JSONArray();
+                if (tts != null && ttsReady && tts.getVoices() != null) {
+                    for (android.speech.tts.Voice v : tts.getVoices()) {
+                        if ("bn".equals(v.getLocale().getLanguage())) {
+                            JSONObject o = new JSONObject();
+                            o.put("n", v.getName());
+                            o.put("l", v.getLocale().toLanguageTag());
+                            a.put(o);
+                        }
+                    }
+                }
+                return a.toString();
+            } catch (Exception e) {
+                return "[]";
+            }
         }
         @JavascriptInterface
         public void stopSpeak() {

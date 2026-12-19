@@ -245,13 +245,34 @@ window.onSpoken=()=>{const r=window.__spk;window.__spk=null;if(r)r()};
 speak=t=>new Promise(res=>{
   if(!speakOn){res();return}
   const x=clean(t);if(!x){res();return}
-  status('বলছি…');window.__spk=res;A.speak(x,cur.p,cur.r);
+  status('বলছি…');window.__spk=res;A.speak(x,parseFloat(vget('vp-'))||cur.p,cur.r,vget('vn-')||'');
 });
 startVoice=function(){
   live=true;setLive();note('');A.listen(true);
   if(!greeted[cur.id]&&H.length===1&&H[0].g){greeted[cur.id]=1;busy=true;speak(cur.hi).then(release)}
 };
 stopVoice=function(){live=false;clearTimeout(timer);buf='';A.listen(false);A.stopSpeak();setLive()};
+const vget=k=>localStorage.getItem(k+cur.id);
+st.textContent+=st.textContent.replace(/#kov/g,'#vov')+'#vov select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}#vov input[type=range]{padding:0}';
+const vo=document.createElement('div');vo.id='vov';
+vo.innerHTML='<div class="c"><b id="vt">🎙 ভয়েস</b><div style="font-size:13px;color:var(--mut)">প্রতিটি ভয়েস বাজিয়ে শুনে যেটা মেয়েলি লাগে সেটা বেছে নাও। পিচ বাড়ালে গলা আরও মিহি শোনায়।</div><select id="v1"></select><label style="font-size:13px">পিচ: <span id="v2t"></span></label><input id="v2" type="range" min="0.8" max="1.8" step="0.05"><button id="v3">▶ শুনে দেখো</button><button id="v4">সেভ করো</button></div>';
+document.body.append(vo);
+function openVoice(){
+  let list=[];try{list=JSON.parse(A.voices()||'[]')}catch(e){}
+  const sel=$('v1');sel.innerHTML='';
+  const d=document.createElement('option');d.value='';d.textContent='ডিফল্ট ভয়েস';sel.append(d);
+  list.forEach(v=>{const o=document.createElement('option');o.value=v.n;o.textContent=v.n+' ('+v.l+')';sel.append(o)});
+  sel.value=vget('vn-')||'';
+  $('v2').value=parseFloat(vget('vp-'))||cur.p;$('v2t').textContent=$('v2').value;
+  $('vt').textContent='🎙 '+cur.bn+'-র ভয়েস';
+  if(!list.length)note('বাংলা ভয়েস পাওয়া যায়নি। ফোনের Text-to-speech সেটিংসে Google ভয়েসে Bengali ডাউনলোড করো।');
+  vo.style.display='flex';
+}
+$('v2').oninput=()=>{$('v2t').textContent=$('v2').value};
+$('v3').onclick=()=>{A.stopSpeak();A.speak('হ্যালো Boss! আমি '+cur.bn+'। আমার গলা কেমন লাগছে?',parseFloat($('v2').value),cur.r,$('v1').value)};
+$('v4').onclick=()=>{try{localStorage.setItem('vn-'+cur.id,$('v1').value);localStorage.setItem('vp-'+cur.id,$('v2').value)}catch(e){}A.stopSpeak();vo.style.display='none'};
+vo.onclick=e=>{if(e.target===vo){A.stopSpeak();vo.style.display='none'}};
+const vb=document.createElement('button');vb.className='ib';vb.textContent='🎙';vb.onclick=openVoice;$('snd').before(vb);
 note('');
 if(!KEY)openKey();
 })();
